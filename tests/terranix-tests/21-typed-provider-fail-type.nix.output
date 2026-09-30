@@ -1,0 +1,1 @@
+terranix: registry.terraform.io/hetznercloud/hcloud 1.70.2 has no resource `hcloud_sever`, did you mean `hcloud_server`?
