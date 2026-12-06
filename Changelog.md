@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat(flake-module): add `exportPackages` and `exportApps` options to disable automatic exports independently, both enabled by default
 - chore(dev): add vulnix CVE scan as `nix run .#vulnix`, runnable from a manual `vulnix` workflow against a whitelist baseline
 - chore(flake): update inputs; shim nmd's removed `lib.fold` alias for nixpkgs 26.11
 - feat(core): make `variable` and `module` blocks referenceable like `resource`, e.g. `config.variable.token` renders as `${var.token}` and `config.module.network "subnet_id"` as `${module.network.subnet_id}` (#7)
