@@ -13,6 +13,29 @@
 
           options.terranix = {
 
+            exportPackages = mkOption {
+              description = ''
+                Whether to export a package for each terranix configuration.
+
+                If you wish to create the `packages` yourself, you can disable this option
+                and use `terranix.terranixConfigurations.<name>.result.app`.
+              '';
+              type = types.bool;
+              default = true;
+            };
+
+            exportApps = mkOption {
+              description = ''
+                Whether to export apps for the scripts of the terranix configuration named `default`.
+
+                If you wish to create the `apps` yourself, you can disable this option
+                and use `terranix.terranixConfigurations.<name>.result.scripts`,
+                mapping each script to an app with `{ program = script; }`.
+              '';
+              type = types.bool;
+              default = true;
+            };
+
             exportDevShells = mkOption {
               description = ''
                 Whether to export a `devShell` for each terranix configuration.
@@ -257,15 +280,18 @@
           };
 
           config = {
-            packages = lib.mapAttrs (_: tnixConfig: tnixConfig.result.app) cfg.terranixConfigurations;
-            apps =
+            packages = mkIf cfg.exportPackages (lib.mapAttrs
+              (_: tnixConfig: tnixConfig.result.app)
+              cfg.terranixConfigurations);
+            apps = mkIf cfg.exportApps (
               lib.optionalAttrs
                 (cfg.terranixConfigurations ? "default")
 
                 (builtins.mapAttrs
                   (_: script: { program = script; })
                   cfg.terranixConfigurations.default.result.scripts
-                );
+                )
+            );
             devShells = mkIf cfg.exportDevShells (builtins.mapAttrs
               (_: tnixConfig: tnixConfig.result.devShell)
               cfg.terranixConfigurations);
