@@ -14,6 +14,7 @@
 - chore(flake): split flake.nix into dendritic sub-modules (#170)
 - feat: add `encrypt`, `use_lockfile`, `skip_credentials_validation` and `skip_region_validation` options to s3 backend (#168)
 - fix: allow passing arguments to `nix run ...` scripts (#176, #177)
+- chore: various cleanup tasks (#179)
 
 ## [2.9.0] 2026-05-28
 
