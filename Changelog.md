@@ -15,6 +15,7 @@
 - feat: add `encrypt`, `use_lockfile`, `skip_credentials_validation` and `skip_region_validation` options to s3 backend (#168)
 - fix: allow passing arguments to `nix run ...` scripts (#176, #177)
 - feat: `lib.tf.provider "<nixpkgs provider attr>"` types `resource` and `data` blocks and their references against the provider's schema, and pins `terraform.required_providers` to the nixpkgs provider version (#178)
+- fix: `lib.tf.provider` handles nested attributes that have no attributes of their own, like cloudflare's `everyone = { }`
 
 ## [2.9.0] 2026-05-28
 

@@ -46,7 +46,9 @@ pkgs.runCommand "${localName}-${provider.version}-schema"
     # backslashes inside the JSON.
     jq -r '
       def attribute: del(.description, .description_kind, .deprecated)
-        | if .nested_type then .nested_type.attributes |= map_values(attribute) else . end;
+        # a nested object can have no attributes at all, e.g. the cloudflare provider
+        # `{ "nesting_mode": "single" }` markers like `everyone = {}`
+        | if .nested_type.attributes then .nested_type.attributes |= map_values(attribute) else . end;
       def block: del(.description, .description_kind, .deprecated)
         | if .attributes then .attributes |= map_values(attribute) else . end
         | if .block_types then .block_types |= map_values(.block |= block) else . end;

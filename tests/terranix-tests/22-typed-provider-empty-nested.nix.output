@@ -1,0 +1,24 @@
+{
+  "resource": {
+    "cloudflare_zero_trust_access_policy": {
+      "everyone": {
+        "account_id": "abc",
+        "decision": "allow",
+        "include": [
+          {
+            "everyone": {}
+          }
+        ],
+        "name": "everyone"
+      }
+    }
+  },
+  "terraform": {
+    "required_providers": {
+      "cloudflare": {
+        "source": "cloudflare/cloudflare",
+        "version": "5.27.0"
+      }
+    }
+  }
+}
