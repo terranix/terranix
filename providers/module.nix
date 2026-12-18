@@ -44,7 +44,7 @@ let
   # protocol 6 nested attributes
   typeFromNestedType = nested:
     let
-      object = types.submodule { options = attributeOptions nested.attributes; };
+      object = types.submodule { options = attributeOptions (nested.attributes or { }); };
     in
     {
       single = object;

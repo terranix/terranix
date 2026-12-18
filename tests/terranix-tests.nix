@@ -148,4 +148,9 @@
     outputFile = ./terranix-tests/21-typed-provider-fail-type.nix.output;
     partialMatchOutput = true;
   }
+  {
+    text = "typed provider: a nested attribute with no attributes of its own";
+    file = ./terranix-tests/22-typed-provider-empty-nested.nix;
+    outputFile = ./terranix-tests/22-typed-provider-empty-nested.nix.output;
+  }
 ]
