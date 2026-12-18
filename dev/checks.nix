@@ -1,7 +1,11 @@
-{ ... }:
+{ self
+, inputs
+, ...
+}:
 {
   perSystem =
     { pkgs
+    , system
     , ...
     }:
     {
@@ -16,6 +20,60 @@
             } // { meta.mainProgram = name; };
 
           mockTerraform = mkMockTfPackage "mock-terraform";
+
+          mockValidationTerraform = pkgs.writeShellScriptBin "mock-validation-terraform" ''
+            set -eu
+            if ! [ -f config.tf.json ]; then
+              echo "mock-validation-terraform: config.tf.json missing in $PWD" >&2
+              exit 1
+            fi
+            case "''${1-}" in
+              init)
+                if [ "''${2-}" != "-backend=false" ]; then
+                  echo "mock-validation-terraform: expected 'init -backend=false', got: $*" >&2
+                  exit 1
+                fi
+                ;;
+              validate)
+                ;;
+              *)
+                echo "mock-validation-terraform: unexpected invocation: $*" >&2
+                exit 1
+                ;;
+            esac
+            printf '%s cwd=%s config=present\n' "$1" "$(basename "$PWD")" >> "$out"
+          '' // { meta.mainProgram = "mock-validation-terraform"; };
+
+          evalValidationChecks = configurations:
+            (inputs.flake-parts.lib.evalFlakeModule {
+              inherit inputs;
+              inherit self;
+            } {
+              systems = [ system ];
+              imports = [
+                (inputs.flake-parts.lib.importApply ../flake-module.nix { terranix = self; })
+                {
+                  perSystem = {
+                    terranix.terranixConfigurations = configurations;
+                  };
+                }
+              ];
+            }).config.processedFlake.checks.${system};
+
+          validationChecks = evalValidationChecks {
+            hooks = {
+              workdir = "hooks-workdir";
+              terraformWrapper = {
+                package = mockValidationTerraform;
+                prefixText = "echo prefixText ran >&2; exit 1";
+                suffixText = "echo suffixText ran >&2; exit 1";
+              };
+            };
+            workdir = {
+              workdir = "validation-workdir";
+              terraformWrapper.package = mockValidationTerraform;
+            };
+          };
 
           legacyWrapper = import ../core/terraform-invocs.nix;
 
@@ -79,6 +137,16 @@
               "terraform init"
               "terraform apply"
             ];
+
+          flake-module-validation-check-ignores-wrapper-hooks =
+            validationChecks.hooks-validate;
+
+          flake-module-validation-check-runs-in-workdir =
+            pkgs.runCommand "flake-module-validation-check-runs-in-workdir" { } ''
+              grep -qF 'init cwd=validation-workdir config=present' ${validationChecks.workdir-validate}
+              grep -qF 'validate cwd=validation-workdir config=present' ${validationChecks.workdir-validate}
+              echo "PASS: validation check ran init and validate in workdir with config.tf.json" > $out
+            '';
 
           # a failed assertion must not block reading assertions/warnings/_meta,
           # only config; mirrors nixos, where unrelated config stays readable
