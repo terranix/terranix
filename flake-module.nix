@@ -269,9 +269,31 @@
             devShells = mkIf cfg.exportDevShells (builtins.mapAttrs
               (_: tnixConfig: tnixConfig.result.devShell)
               cfg.terranixConfigurations);
-
-
+            # These checks are hermetic: invoke the configured Terraform/OpenTofu
+            # package directly and intentionally bypass the terraformWrapper shell
+            # preamble (prefixText, suffixText, extraRuntimeInputs), which remains
+            # in effect for the normal invocation scripts.
+            checks = lib.mapAttrs' (
+              name: terranixConfiguration:
+              let
+                workdir = terranixConfiguration.workdir;
+                exe = lib.getExe terranixConfiguration.terraformWrapper.package;
+                confFile = terranixConfiguration.result.terraformConfiguration;
+                checkName = "${name}-validate";
+              in
+              lib.nameValuePair checkName (
+                pkgs.runCommandLocal checkName { } ''
+                  mkdir -p ${lib.escapeShellArg workdir}
+                  ln -sf ${lib.escapeShellArg confFile} ${lib.escapeShellArg "${workdir}/config.tf.json"}
+                  cd ${lib.escapeShellArg workdir}
+                  ${lib.escapeShellArg exe} init -backend=false
+                  ${lib.escapeShellArg exe} validate
+                  touch $out
+                ''
+              )
+            ) cfg.terranixConfigurations;
           };
-        });
+        }
+    );
   };
 }
